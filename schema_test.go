@@ -197,6 +197,13 @@ pipeline: [{type: local_search, max_iterations: 500, time_budget_ms: 500}, {type
 		{"bad_zone_load_counts", `zones: [{name: z, size: [10,10,10]}]` + "\n" + `items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 1, item: b, anchor: [0,0,0]}]` + "\n" + `rules: [{type: zone_load, target: "*", zone: z, min_count: 5, max_count: 2}]`},
 		{"neg_bbox_limit", `items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 1, item: b, anchor: [0,0,0]}]` + "\n" + `rules: [{type: bbox, target: "*", max_limit: -1}]`},
 		{"neg_unplaced_penalty", `items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 1, item: b, anchor: [0,0,0]}]` + "\n" + `rules: [{type: unplaced, penalty: -1}]`},
+		{"prop_nan", `items: {b: {size: [10,10,10], props: [.nan]}}`},
+		{"prop_inf", `items: {b: {size: [10,10,10], props: [.inf]}}`},
+		{"neg_count", `items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 1, item: b, count: -1}]`},
+		{"id_overflow", `items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 18446744073709551615, item: b, count: 2}]`},
+		{"domain_mix_slots_max", `slot_groups: {g: [{anchor: [0,0,0]}]}` + "\n" + `items: {b: {size: [10,10,10], domain: {slots: g, max: [10,0,0]}}}` + "\n" + `entities: [{id: 1, item: b}]`},
+		{"domain_mix_slots_step", `slot_groups: {g: [{anchor: [0,0,0]}]}` + "\n" + `items: {b: {size: [10,10,10], domain: {slots: g, step: [1,1,1]}}}` + "\n" + `entities: [{id: 1, item: b}]`},
+		{"zone_load_prop_no_index", `zones: [{name: z, size: [10,10,10]}]` + "\n" + `items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 1, item: b, anchor: [0,0,0]}]` + "\n" + `rules: [{type: zone_load, target: "*", zone: z, max_prop: 5}]`},
 	} {
 		t.Run("err_"+tc.name, func(t *testing.T) {
 			doc, err := schema.ParseYAML([]byte(tc.yaml))
@@ -224,12 +231,14 @@ pipeline: [{type: local_search, max_iterations: 500, time_budget_ms: 500}, {type
 
 func TestAutoWorldDomainBoxStaticAndAutoIDs(t *testing.T) {
 	doc, err := schema.ParseYAML([]byte(`
-zones: [{name: z0, anchor: [0,0,0], size: [20,20,20]}]
+zones:
+  - {id: 1, name: z0, anchor: [0,0,0], size: [20,20,20]}
+  - {name: z1, anchor: [30,0,0], size: [10,10,10]}
 items:
   wall: {size: [1,32767,1], static: true}
-  desk: {size: [50,50,50], domain: {min: [0,0,0], max: [100,100,0], step: [5,5,1]}}
+  desk: {size: [50,50,50], rotation: all, domain: {min: [0,0,0], max: [100,100,0], step: [5,5,1]}}
 entities:
-  - {item: desk, anchor: [20,20,0]}
+  - {id: 1, item: desk, anchor: [20,20,0], rotation: 23}
   - {item: wall, anchor: [0,0,0]}
 `))
 	if err != nil {
@@ -243,15 +252,21 @@ entities:
 		t.Fatalf("expected 2 total and 1 movable entity, got %d / %d", len(built.State.AllEntities), len(built.State.Entities))
 	}
 	if built.State.AllEntities[0].ID != 1 || built.State.AllEntities[1].ID != 2 {
-		t.Fatalf("expected auto IDs 1, 2, got %d, %d", built.State.AllEntities[0].ID, built.State.AllEntities[1].ID)
+		t.Fatalf("expected auto entity ID to skip 1 and assign 2, got %d, %d", built.State.AllEntities[0].ID, built.State.AllEntities[1].ID)
+	}
+	if built.State.Zones[0].ID != 1 || built.State.Zones[1].ID != 2 {
+		t.Fatalf("expected auto zone ID to skip 1 and assign 2, got %d, %d", built.State.Zones[0].ID, built.State.Zones[1].ID)
 	}
 	dom := built.State.Domains[0]
 	if dom.Kind != director.DomainBox || dom.Min.X != 0 || dom.Max.X != 100 || dom.Max.Z != 0 || dom.Step.X != 5 || dom.Step.Y != 5 || dom.Step.Z != 1 {
 		t.Fatalf("unexpected explicit DomainBox: %+v", dom)
 	}
+	if schema.Export(built.State, director.Score{Hard: 1}, 0, nil).Feasible {
+		t.Fatal("expected Feasible=false when Hard > 0")
+	}
 	sol := schema.Export(built.State, director.Score{}, 0, nil)
-	if sol.Entities[1].Slot != director.NoSlot {
-		t.Fatalf("expected static entity slot=%d, got %d", director.NoSlot, sol.Entities[1].Slot)
+	if !sol.Feasible || sol.Entities[1].Slot != director.NoSlot {
+		t.Fatalf("unexpected export result: feasible=%v staticSlot=%d", sol.Feasible, sol.Entities[1].Slot)
 	}
 	if emptyBuilt, err := schema.Build(&schema.Document{}); err != nil || emptyBuilt.State == nil {
 		t.Fatalf("expected empty document to build with default bounds, err=%v", err)

@@ -130,4 +130,17 @@ pipeline: [{type: local_search, max_iterations: 500, time_budget_ms: 500}, {type
 			t.Fatal("expected error for force on unplaced entity")
 		}
 	})
+
+	t.Run("limit_force_MaxIterations", func(t *testing.T) {
+		doc, err := schema.ParseYAML([]byte(`world: {min: [0,0,0], max: [200,200,200]}` + "\n" + `items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 1, item: b, anchor: [10,10,0]}]` + "\n" + `pipeline: [{type: force, max_iterations: 500}]`))
+		if err != nil {
+			t.Fatalf("ParseYAML: %v", err)
+		}
+		if _, err := runner.SolveWithLimits(doc, schema.Limits{MaxIterations: 100}); err == nil {
+			t.Fatal("expected error for force max_iterations over limit")
+		}
+		if _, err := runner.SolveWithLimits(doc, schema.Limits{MaxIterations: 500}); err != nil {
+			t.Fatalf("expected force max_iterations == limit to pass, got %v", err)
+		}
+	})
 }
