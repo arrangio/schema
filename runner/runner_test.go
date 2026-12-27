@@ -10,7 +10,7 @@ import (
 )
 
 func TestSolvePipelines(t *testing.T) {
-	t.Run("3d force then local_search", func(t *testing.T) {
+	t.Run("3d local_search", func(t *testing.T) {
 		doc, err := schema.ParseYAML([]byte(`
 world: { min: [0, 0, 0], max: [500, 500, 200] }
 defaults: { hard_weight: 10 }
@@ -25,14 +25,13 @@ rules:
   - { type: separation, target: b1, obstacle: b2, min_distance: 10 }
   - { type: containment, target: "#cargo", min: [0, 0, 0], max: [500, 500, 200] }
 pipeline:
-  - { type: force, seed: 42, max_iterations: 80 }
   - { type: local_search, seed: 42, max_iterations: 20000, time_budget_ms: 2000, mode: adaptive, enable_lns: true, move_weights: { shift: 40, teleport: 15, rotate: 15, swap: 25, unplace: 0 } }
 `))
 		if err != nil {
 			t.Fatalf("ParseYAML: %v", err)
 		}
 		sol, err := runner.Solve(doc)
-		if err != nil || !sol.Feasible || len(sol.Stages) != 2 || sol.Stages[0].Type != "force" || sol.Stages[1].Type != "local_search" {
+		if err != nil || !sol.Feasible || len(sol.Stages) != 1 || sol.Stages[0].Type != "local_search" {
 			t.Fatalf("unexpected 3d solve result: err=%v sol=%+v", err, sol)
 		}
 	})
@@ -121,26 +120,13 @@ pipeline: [{type: local_search, max_iterations: 500, time_budget_ms: 500}, {type
 		t.Fatalf("expected exact boundary limits to pass, got: %v", err)
 	}
 
-	t.Run("err_force_unplaced", func(t *testing.T) {
+	t.Run("err_unknown_stage", func(t *testing.T) {
 		doc, err := schema.ParseYAML([]byte(`items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 1, item: b}]` + "\n" + `pipeline: [{type: force}]`))
 		if err != nil {
 			t.Fatalf("ParseYAML: %v", err)
 		}
 		if _, err := runner.Solve(doc); err == nil {
-			t.Fatal("expected error for force on unplaced entity")
-		}
-	})
-
-	t.Run("limit_force_MaxIterations", func(t *testing.T) {
-		doc, err := schema.ParseYAML([]byte(`world: {min: [0,0,0], max: [200,200,200]}` + "\n" + `items: {b: {size: [10,10,10]}}` + "\n" + `entities: [{id: 1, item: b, anchor: [10,10,0]}]` + "\n" + `pipeline: [{type: force, max_iterations: 500}]`))
-		if err != nil {
-			t.Fatalf("ParseYAML: %v", err)
-		}
-		if _, err := runner.SolveWithLimits(doc, schema.Limits{MaxIterations: 100}); err == nil {
-			t.Fatal("expected error for force max_iterations over limit")
-		}
-		if _, err := runner.SolveWithLimits(doc, schema.Limits{MaxIterations: 500}); err != nil {
-			t.Fatalf("expected force max_iterations == limit to pass, got %v", err)
+			t.Fatal("expected error for unknown stage type force")
 		}
 	})
 }

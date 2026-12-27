@@ -102,8 +102,7 @@ type Rule struct {
 
 	// spatial and unary parameters
 	MinDistance    *int64 `json:"min_distance,omitempty" yaml:"min_distance,omitempty"`
-	MaxDistance    *int64 `json:"max_distance,omitempty" yaml:"max_distance,omitempty"`
-	RequireClosest bool   `json:"require_closest,omitempty" yaml:"require_closest,omitempty"`
+	MaxDistance *int64 `json:"max_distance,omitempty" yaml:"max_distance,omitempty"`
 	Padding        *Vec3  `json:"padding,omitempty" yaml:"padding,omitempty"`
 	Axis           string `json:"axis,omitempty" yaml:"axis,omitempty"`
 	Op             string `json:"op,omitempty" yaml:"op,omitempty"`
@@ -159,15 +158,6 @@ type StageConfig struct {
 	MaxCandidates   *int     `json:"max_candidates,omitempty" yaml:"max_candidates,omitempty"`
 	MaxFrontier     *int     `json:"max_frontier,omitempty" yaml:"max_frontier,omitempty"`
 	AllowInfeasible *bool    `json:"allow_infeasible,omitempty" yaml:"allow_infeasible,omitempty"`
-
-	// `force` solver fields
-	InitialAlpha *float64 `json:"initial_alpha,omitempty" yaml:"initial_alpha,omitempty"`
-	CoolingRate  *float64 `json:"cooling_rate,omitempty" yaml:"cooling_rate,omitempty"`
-	MinAlpha     *float64 `json:"min_alpha,omitempty" yaml:"min_alpha,omitempty"`
-	MaxStep      *int64   `json:"max_step,omitempty" yaml:"max_step,omitempty"`
-	MaxReheats   *int     `json:"max_reheats,omitempty" yaml:"max_reheats,omitempty"`
-	JitterAmount *float64 `json:"jitter_amount,omitempty" yaml:"jitter_amount,omitempty"`
-	NumWorkers   *int     `json:"num_workers,omitempty" yaml:"num_workers,omitempty"`
 
 	// `local_search` solver fields
 	TimeBudgetMs          *int64             `json:"time_budget_ms,omitempty" yaml:"time_budget_ms,omitempty"`

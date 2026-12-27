@@ -8,14 +8,6 @@ import (
 )
 
 func TestApplyOverrides(t *testing.T) {
-	maxIter, workers := 123, 3
-	seed := int64(99)
-	var fcfg solver.ForceSolverConfig
-	applyForceOverrides(&fcfg, schema.StageConfig{MaxIterations: &maxIter, NumWorkers: &workers, Seed: &seed})
-	if fcfg.MaxIterations != 123 || fcfg.NumWorkers != 3 || fcfg.Seed != 99 {
-		t.Fatalf("unexpected force overrides: %+v", fcfg)
-	}
-
 	sh, tp, rt, sw, un := 11, 12, 13, 14, 15
 	var lcfg solver.LocalSearchConfig
 	err := applyLocalSearchOverrides(&lcfg, schema.StageConfig{

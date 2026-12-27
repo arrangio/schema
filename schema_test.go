@@ -56,7 +56,7 @@ entities:
 rules:
   - { type: no_collision, target: "*", obstacle: "*" }
   - { type: separation, target: "#t70", obstacle: b, min_distance: 10 }
-  - { type: proximity, target: a, to: b, max_distance: 200, require_closest: true }
+  - { type: proximity, target: a, to: b, max_distance: 200 }
   - { type: clearance, target: a, obstacle: b, padding: [5, 5, 0] }
   - { type: alignment, target: a, axis: y, radius: 100 }
   - { type: containment, target: "*", min: [0, 0, 0], max: [1000, 1000, 300] }

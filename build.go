@@ -563,10 +563,9 @@ func addRule(b *director.Builder, r Rule, reg *tagRegistry, defaultHardW, defaul
 			return fmt.Errorf("to: %w", err)
 		}
 		attach(&rules.ProximityRule{
-			Target:         target,
-			To:             to,
-			MaxDist:        *r.MaxDistance,
-			RequireClosest: r.RequireClosest,
+			Target:  target,
+			To:      to,
+			MaxDist: *r.MaxDistance,
 		})
 
 	case "clearance":
@@ -846,7 +845,7 @@ func parseRotationMask(s string) (geometry.RotationMask, error) {
 	}
 }
 
-func parseAxis(s string) (uint8, error) {
+func parseAxis(s string) (rules.Axis, error) {
 	switch strings.ToLower(strings.TrimSpace(s)) {
 	case "x":
 		return rules.AxisX, nil
@@ -891,7 +890,7 @@ func parseMetric(s string) (geometry.Metric, error) {
 	}
 }
 
-func parseBBoxAxes(s string) (uint8, error) {
+func parseBBoxAxes(s string) (rules.BBoxAxisMask, error) {
 	switch strings.ToLower(strings.TrimSpace(s)) {
 	case "", "xyz":
 		return rules.BBoxAxesXYZ, nil

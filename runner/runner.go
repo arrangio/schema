@@ -73,23 +73,6 @@ func SolveWithLimits(doc *schema.Document, limits schema.Limits) (*schema.Soluti
 			}
 			finalScore = solver.NewExtremePointsPlacer(cfg).Place(sd)
 
-		case "force":
-			for _, e := range built.State.Entities {
-				if !e.State.Placed {
-					return nil, fmt.Errorf("stage[%d] (force): entity %d is not placed", i, e.ID)
-				}
-			}
-			cfg := solver.DefaultForceSolverConfig()
-			applyForceOverrides(&cfg, stage)
-			if limits.MaxIterations > 0 && cfg.MaxIterations > limits.MaxIterations {
-				return nil, fmt.Errorf("stage[%d] (force): max_iterations %d exceeds limit %d", i, cfg.MaxIterations, limits.MaxIterations)
-			}
-			fs := solver.NewForceSolver(built.State, cfg)
-			res := fs.Solve()
-			_ = fs.Close()
-			report.Iterations = res.Iterations
-			finalScore = sd.CalculateTotalScore()
-
 		case "local_search":
 			cfg := solver.DefaultLocalSearchConfig()
 			if err := applyLocalSearchOverrides(&cfg, stage); err != nil {
@@ -139,36 +122,6 @@ func defaultPipeline(state *director.State) []schema.StageConfig {
 	}
 	stages = append(stages, schema.StageConfig{Type: "local_search"})
 	return stages
-}
-
-func applyForceOverrides(cfg *solver.ForceSolverConfig, s schema.StageConfig) {
-	if s.MaxIterations != nil {
-		cfg.MaxIterations = *s.MaxIterations
-	}
-	if s.InitialAlpha != nil {
-		cfg.InitialAlpha = *s.InitialAlpha
-	}
-	if s.CoolingRate != nil {
-		cfg.CoolingRate = *s.CoolingRate
-	}
-	if s.MinAlpha != nil {
-		cfg.MinAlpha = *s.MinAlpha
-	}
-	if s.MaxStep != nil {
-		cfg.MaxStep = *s.MaxStep
-	}
-	if s.MaxReheats != nil {
-		cfg.MaxReheats = *s.MaxReheats
-	}
-	if s.JitterAmount != nil {
-		cfg.JitterAmount = *s.JitterAmount
-	}
-	if s.NumWorkers != nil {
-		cfg.NumWorkers = *s.NumWorkers
-	}
-	if s.Seed != nil {
-		cfg.Seed = *s.Seed
-	}
 }
 
 func applyLocalSearchOverrides(cfg *solver.LocalSearchConfig, s schema.StageConfig) error {
