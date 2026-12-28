@@ -463,11 +463,12 @@ func autoCellSize(entities []*entity.Entity) int64 {
 }
 
 func resolveDomain(d *Domain, worldMin, worldMax geometry.Point64, slotGroupIdx map[string]uint16) (director.PlacementDomain, error) {
+	inclusiveMax := geometry.Point64{X: worldMax.X - 1, Y: worldMax.Y - 1, Z: worldMax.Z - 1}
 	if d == nil {
 		return director.PlacementDomain{
 			Kind: director.DomainBox,
 			Min:  worldMin,
-			Max:  worldMax,
+			Max:  inclusiveMax,
 			Step: geometry.Point64{X: 1, Y: 1, Z: 1},
 		}, nil
 	}
@@ -486,7 +487,7 @@ func resolveDomain(d *Domain, worldMin, worldMax geometry.Point64, slotGroupIdx 
 	}
 
 	minPt := worldMin
-	maxPt := worldMax
+	maxPt := inclusiveMax
 	step := geometry.Point64{X: 1, Y: 1, Z: 1}
 	if d.Min != nil {
 		minPt = d.Min.Point64()
