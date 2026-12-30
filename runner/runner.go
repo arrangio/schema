@@ -146,41 +146,11 @@ func applyLocalSearchOverrides(cfg *solver.LocalSearchConfig, s schema.StageConf
 			return fmt.Errorf("unknown relaxation mode %q", s.Mode)
 		}
 	}
-	if s.InitialTemp != nil {
-		cfg.InitialTemp = *s.InitialTemp
-	}
-	if s.FinalTemp != nil {
-		cfg.FinalTemp = *s.FinalTemp
-	}
-	if s.FixedLambda != nil {
-		cfg.FixedLambda = *s.FixedLambda
-	}
-	if s.InitialLambda != nil {
-		cfg.InitialLambda = *s.InitialLambda
-	}
-	if s.WindowSize != nil {
-		cfg.WindowSize = *s.WindowSize
-	}
-	if s.TargetInfeasibleRatio != nil {
-		cfg.TargetInfeasibleRatio = *s.TargetInfeasibleRatio
-	}
-	if s.Eta0 != nil {
-		cfg.Eta0 = *s.Eta0
-	}
-	if s.MinLambda != nil {
-		cfg.MinLambda = *s.MinLambda
-	}
-	if s.MaxLambda != nil {
-		cfg.MaxLambda = *s.MaxLambda
+	if s.Lambda != nil {
+		cfg.Lambda = *s.Lambda
 	}
 	if s.EnablePolishing != nil {
 		cfg.EnablePolishing = *s.EnablePolishing
-	}
-	if s.PolishFraction != nil {
-		cfg.PolishFraction = *s.PolishFraction
-	}
-	if s.PolishLambda != nil {
-		cfg.PolishLambda = *s.PolishLambda
 	}
 	if s.EnableLNS != nil {
 		cfg.EnableLNS = *s.EnableLNS

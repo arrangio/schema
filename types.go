@@ -160,26 +160,16 @@ type StageConfig struct {
 	AllowInfeasible *bool    `json:"allow_infeasible,omitempty" yaml:"allow_infeasible,omitempty"`
 
 	// `local_search` solver fields
-	TimeBudgetMs          *int64             `json:"time_budget_ms,omitempty" yaml:"time_budget_ms,omitempty"`
-	Mode                  string             `json:"mode,omitempty" yaml:"mode,omitempty"`
-	InitialTemp           *float64           `json:"initial_temp,omitempty" yaml:"initial_temp,omitempty"`
-	FinalTemp             *float64           `json:"final_temp,omitempty" yaml:"final_temp,omitempty"`
-	FixedLambda           *float64           `json:"fixed_lambda,omitempty" yaml:"fixed_lambda,omitempty"`
-	InitialLambda         *float64           `json:"initial_lambda,omitempty" yaml:"initial_lambda,omitempty"`
-	WindowSize            *int               `json:"window_size,omitempty" yaml:"window_size,omitempty"`
-	TargetInfeasibleRatio *float64           `json:"target_infeasible_ratio,omitempty" yaml:"target_infeasible_ratio,omitempty"`
-	Eta0                  *float64           `json:"eta0,omitempty" yaml:"eta0,omitempty"`
-	MinLambda             *float64           `json:"min_lambda,omitempty" yaml:"min_lambda,omitempty"`
-	MaxLambda             *float64           `json:"max_lambda,omitempty" yaml:"max_lambda,omitempty"`
-	EnablePolishing       *bool              `json:"enable_polishing,omitempty" yaml:"enable_polishing,omitempty"`
-	PolishFraction        *float64           `json:"polish_fraction,omitempty" yaml:"polish_fraction,omitempty"`
-	PolishLambda          *float64           `json:"polish_lambda,omitempty" yaml:"polish_lambda,omitempty"`
-	EnableLNS             *bool              `json:"enable_lns,omitempty" yaml:"enable_lns,omitempty"`
-	LNSStagnation         *int               `json:"lns_stagnation,omitempty" yaml:"lns_stagnation,omitempty"`
-	LNSMinFrac            *float64           `json:"lns_min_frac,omitempty" yaml:"lns_min_frac,omitempty"`
-	LNSMaxFrac            *float64           `json:"lns_max_frac,omitempty" yaml:"lns_max_frac,omitempty"`
-	AllowUnplace          *bool              `json:"allow_unplace,omitempty" yaml:"allow_unplace,omitempty"`
-	MoveWeights           *MoveWeightsConfig `json:"move_weights,omitempty" yaml:"move_weights,omitempty"`
+	TimeBudgetMs    *int64             `json:"time_budget_ms,omitempty" yaml:"time_budget_ms,omitempty"`
+	Mode            string             `json:"mode,omitempty" yaml:"mode,omitempty"`
+	Lambda          *float64           `json:"lambda,omitempty" yaml:"lambda,omitempty"`
+	EnablePolishing *bool              `json:"enable_polishing,omitempty" yaml:"enable_polishing,omitempty"`
+	EnableLNS       *bool              `json:"enable_lns,omitempty" yaml:"enable_lns,omitempty"`
+	LNSStagnation   *int               `json:"lns_stagnation,omitempty" yaml:"lns_stagnation,omitempty"`
+	LNSMinFrac      *float64           `json:"lns_min_frac,omitempty" yaml:"lns_min_frac,omitempty"`
+	LNSMaxFrac      *float64           `json:"lns_max_frac,omitempty" yaml:"lns_max_frac,omitempty"`
+	AllowUnplace    *bool              `json:"allow_unplace,omitempty" yaml:"allow_unplace,omitempty"`
+	MoveWeights     *MoveWeightsConfig `json:"move_weights,omitempty" yaml:"move_weights,omitempty"`
 }
 
 // `Limits` defines resource guardrails checked during build and solve
